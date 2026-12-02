@@ -1,36 +1,78 @@
-# Automated Infrastructure Validation
+# Automated Infrastructure Validation - CI/CD Pipeline
 
-## Selected Option
+## Project Overview
 
-Option 4: Automated Infrastructure Validation
+This project integrates Git, GitHub Actions, Terraform,
+and Docker into an automated CI/CD pipeline.
 
-## Overview
+It deploys an Nginx web server and an Alpine Linux test
+client using Terraform. Both containers communicate
+through a custom Docker network called validation-net.
 
-This project uses Terraform and Docker to deploy an Nginx
-web server and an Alpine Linux test client. Both containers
-communicate through a custom Docker network called
-validation-net.
+The project extends the previous Terraform and Docker
+Infrastructure as Code assignment (Option 4).
 
-The web server uses a custom index.html file through a
-read-only bind mount. A custom Docker image also includes
-a health-check page.
+## Deployment Environment
 
-## Industry Application
+Option A: Docker
 
-Automated infrastructure validation is used in DevOps to
-verify that deployed services are accessible and functioning
-correctly before software releases.
+The pipeline uses a GitHub-hosted Ubuntu 24.04 runner
+with Docker. Terraform uses the kreuzwerker/docker
+provider to build the custom Nginx image and deploy
+the infrastructure directly on the runner.
 
-## Prerequisites
+No AWS credentials or self-hosted runner are required.
+The infrastructure is temporary and is destroyed
+automatically after verification.
 
-- Terraform
-- Docker Desktop or Docker Engine
-- Git
-- Bash (Git Bash on Windows)
+## CI/CD Pipeline
 
-## Deployment
+The workflow is located at:
 
-Run the following commands from the project directory:
+.github/workflows/ci-cd.yml
+
+The pipeline automatically runs when changes are pushed
+to the main branch. It can also be triggered manually
+from the GitHub Actions tab.
+
+The workflow performs the following operations:
+
+1. Checks out the GitHub repository.
+2. Sets up Terraform and verifies Docker.
+3. Initializes and validates Terraform configuration.
+4. Generates an infrastructure plan.
+5. Builds the custom Docker image.
+6. Deploys both containers and the Docker network.
+7. Verifies container communication.
+8. Executes automated infrastructure tests.
+9. Confirms that Terraform reports no changes.
+10. Destroys the infrastructure.
+
+## Automated Testing
+
+The test.sh script verifies:
+
+- Web server connectivity.
+- Correct webpage content.
+- Health-check page functionality.
+
+The script returns exit code 0 when all tests pass
+and a nonzero exit code if a test fails.
+
+## Running the Pipeline
+
+Push changes to the main branch:
+
+    git add .
+    git commit -m "Update project"
+    git push origin main
+
+Open the Actions tab on GitHub to view the workflow
+execution and verification results.
+
+## Local Deployment
+
+Prerequisites: Terraform, Docker, Git, and Bash.
 
     terraform init
     terraform fmt
@@ -38,36 +80,30 @@ Run the following commands from the project directory:
     terraform plan
     terraform apply
 
-Enter yes when prompted.
-
-## Verification
+Verify the infrastructure:
 
     docker ps
     docker network inspect validation-net
     docker exec test-client wget -qO- http://web
-
-Run the automated tests using Bash:
-
     bash test.sh
-    echo $?
-
-An exit code of 0 indicates that all tests passed.
-A nonzero exit code indicates a failure.
-
-The website is also accessible at:
-
-http://localhost:8080
-
-Verify that Terraform reports no changes:
-
     terraform plan
 
-## Cleanup
+Clean up:
 
     terraform destroy
 
-Enter yes when prompted.
+## Industry Application
+
+This project demonstrates how DevOps teams automate
+infrastructure deployment and application verification
+to reduce manual work and identify deployment failures.
 
 ## Technologies Used
 
-Terraform, Docker, Nginx, Alpine Linux, Git, and Bash.
+- Git and GitHub
+- GitHub Actions
+- Terraform
+- Docker
+- Nginx
+- Alpine Linux
+- Bash
