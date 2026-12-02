@@ -1,0 +1,75 @@
+
+name: Infrastructure CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-and-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    env:
+      TF_IN_AUTOMATION: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+          terraform_wrapper: false
+
+      - name: Verify environment
+        run: |
+          terraform version
+          docker version
+          docker ps
+
+      - name: Initialize Terraform
+        run: terraform init -input=false
+
+      - name: Check Terraform formatting
+        run: terraform fmt -check
+
+      - name: Validate Terraform configuration
+        run: terraform validate
+
+      - name: Plan infrastructure
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Build and deploy infrastructure
+        run: terraform apply -input=false tfplan
+
+      - name: Verify custom Docker image
+        run: docker image inspect validation-nginx:1.0
+
+      - name: Verify running containers
+        run: docker ps
+
+      - name: Verify Docker network
+        run: docker network inspect validation-net
+
+      - name: Verify container communication
+        run: docker exec test-client wget -qO- http://web
+
+      - name: Run automated infrastructure tests
+        run: bash test.sh
+
+      - name: Verify infrastructure consistency
+        run: terraform plan -input=false -detailed-exitcode
+
+      - name: Destroy infrastructure
+        if: always()
+        run: |
+          if [ -f terraform.tfstate ]; then
+            terraform destroy -auto-approve -input=false
+          fi
