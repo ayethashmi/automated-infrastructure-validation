@@ -1,0 +1,25 @@
+# Terraform files
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+destroyplan
+
+# Credentials and variables
+*.tfvars
+*.tfvars.json
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+credentials
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
